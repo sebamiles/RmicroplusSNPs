@@ -2,11 +2,12 @@
 
 A reproducible Snakemake pipeline for **transcriptome-wide population
 genomics from RNA-seq**: compare expressed genetic variation between two
-populations (e.g. field vs laboratory, treated vs control — your labels,
-your organisms), aligned independently to **two reference assemblies** so
+populations (e.g. field vs laboratory), aligned independently to **two reference assemblies** so
 conclusions are not tied to one reference.
 
-Bring your own paired-end FASTQs and a sample sheet; the pipeline does
+Miles, S., Parodi, P., Iriarte, A., Rivera-Patron, M., Rial, A., Taborda, N., Menafra, G., Venzal, J. M., Menchaca, A., Chabalgoity, J. A., & Rossi, A. (2026). Transcriptome-wide population genomics of cattle ticks (Rhipicephalus microplus) reveals divergence between laboratory and field populations in Uruguay. bioRxiv. https://doi.org/10.64898/2026.12.09.772788
+
+From paired-end FASTQs and a sample sheet; the pipeline does
 QC → contamination screening/host depletion → splice-aware alignment →
 GATK RNA-seq joint SNP calling → mappability masking + RNA-editing
 exclusion → population-genetic, antigen-mapping and report outputs.
