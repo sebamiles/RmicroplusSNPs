@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+title: "RmicroplusSNPs: reproducible two-population RNA-seq SNP pipeline (Snakemake/GATK)"
+message: "Please cite the preprint (related identifier below; will be updated to the peer-reviewed article on publication) or this repository if you use the pipeline."
+related-identifiers:
+  - type: preprint
+    identifier: "10.64898/2026.12.09.772788"
+    url: "https://www.biorxiv.org/content/10.64898/2026.12.09.772788v1"
+authors:
+  - family-names: Miles
+    given-names: Sebastian
+repository-code: "https://github.com/sebamiles/RmicroplusSNPs"
+keywords:
+  - RNA-seq SNP calling
+  - population genomics
+  - Snakemake
+  - GATK RNA-seq
+  - RNA editing
+license: MIT
