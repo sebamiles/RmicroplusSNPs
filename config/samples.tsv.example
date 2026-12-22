@@ -1,0 +1,7 @@
+sample_id	display_name	population	batch	subline	fastq_dir	fq1	fq2	notes
+S01	PopA_1	popA	batch1		/path/to/fastqs/popA	S01_1.fastq.gz	S01_2.fastq.gz	Example row — edit freely
+S02	PopA_2	popA	batch1		/path/to/fastqs/popA	S02_1.fastq.gz	S02_2.fastq.gz
+S03	PopA_3	popA	batch2		/path/to/fastqs/popA	S03_1.fastq.gz	S03_2.fastq.gz
+S04	PopB_1	popB	batch2		/path/to/fastqs/popB	S04_1.fastq.gz	S04_2.fastq.gz
+S05	PopB_2	popB	batch2		/path/to/fastqs/popB	S05_1.fastq.gz	S05_2.fastq.gz
+S06	PopB_3	popB	batch1		/path/to/fastqs/popB	S06_1.fastq.gz	S06_2.fastq.gz

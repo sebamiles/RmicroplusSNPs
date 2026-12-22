@@ -1,0 +1,168 @@
+# Two-population RNA-seq SNP pipeline (generic; edit references/samples for your study)
+project_name: rnaseq_population_snps
+
+samples_tsv: config/samples.tsv
+
+library:
+  type: totalRNA_stranded
+  strandedness: fr_firststrand
+  non_polyA: true
+
+# Align all samples from FASTQ (no BAM reuse)
+reuse_primary_bams: false
+
+# Host depletion applied to BOTH populations
+host_depletion: true
+kraken2_screen: true
+
+caller: gatk
+bqsr: false
+
+# Dual-genome whole-genome alignment is skipped by default (memory-heavy on
+# multi-Gbp genomes). Set false and run `dual_all` when RAM allows.
+skip_dual_genome: true
+
+genomes:
+  - primary
+  - secondary
+
+resources:
+  threads: 22
+  star_jobs: 1
+  gatk_scatter_n: 50
+  scratch_root: /tmp/snps_scratch
+  # Durable Linux-native (ext4) cache/work area for index staging.
+  ext4_work_root: /home/smiles/snps_work
+
+# Memory/concurrency tuned for ~56GB RAM / 24 threads (WSL).
+# Snakemake schedules jobs so sum(mem_mb) <= total_mem_mb; slots prevent
+# overlapping JVM/STAR/MUMmer/BBMap heaps that ignore cgroup limits.
+memory:
+  # WSL is capped at 52GB (.wslconfig) leaving ~50GB usable; keep the schedule
+  # budget just under that so sum(mem_mb) can never exceed physical RAM.
+  total_mem_mb: 50000
+  java_mem_gb: 16
+  star_ram_bytes: 40000000000
+  slots:
+    heavy: 1      # STAR align/index, MUMmer nucmer
+    host: 1       # BBMap host depletion + host index
+    gatk: 1       # one GATK JVM at a time (~16g + overhead) on 56 GB
+    genmap: 1     # GenMap index/map
+  mem_mb:
+    heavy: 44000
+    mummer: 48000
+    # Must be > total_mem_mb - gatk (18000) so BBMap never co-schedules with a
+    # GATK JVM; cattle index load + -Xmx18g OOMs when MarkDuplicates also holds ~16g.
+    host_bbmap: 33000
+    gatk: 18000
+    gatk_gather: 22000
+    genmap: 12000
+    snpeff: 44000
+    # Undeclared jobs previously stacked on STAR/BBMap/GATK and OOM'd WSL.
+    minimap: 22000
+    esmfold: 20000
+    bepipred: 12000
+    discotope: 12000
+    # Streams the 17GB GenMap bedgraph line-by-line (was read_text() -> 48GB OOM).
+    callable: 6000
+    # 60 per-sample REDItools scans; budget so they can't stack on 22 cores.
+    reditools: 8000
+  # Cap STAR BAM sort so primary index (~31 GB) + sort stays under 54 GB.
+  star_bam_sort_ram_bytes: 10000000000
+  snpeff_xmx: 24g
+  host_bbmap:
+    xmx: 18g
+    threads: 8
+  # NUCmer 3.x builds a suffix tree on the reference (~17 bytes/bp). Primary
+  # (3.3 Gbp) needs ~51 GB and OOMs on 56 GB RAM; secondary (2.6 Gbp) fits.
+  mummer:
+    reference: secondary
+    query: primary
+    threads: 4
+
+paths:
+  results: results
+  resources: resources
+  host_fasta: resources/host/GCF_002263795.3_ARS-UCD2.0_genomic.fna
+  kraken2_db: resources/kraken2/minikraken
+
+# Fresh genome downloads (NCBI RefSeq via GWH mirrors / NCBI FTP)
+references:
+  primary:
+    accession: GCF_043290135.1
+    label: USDA_Rmic
+    fasta_url: https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/043/290/135/GCF_043290135.1_USDA_Rmic/GCF_043290135.1_USDA_Rmic_genomic.fna.gz
+    gff_url: https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/043/290/135/GCF_043290135.1_USDA_Rmic/GCF_043290135.1_USDA_Rmic_genomic.gff.gz
+    gtf_url: https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/043/290/135/GCF_043290135.1_USDA_Rmic/GCF_043290135.1_USDA_Rmic_genomic.gtf.gz
+    protein_url: https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/043/290/135/GCF_043290135.1_USDA_Rmic/GCF_043290135.1_USDA_Rmic_protein.faa.gz
+  secondary:
+    accession: GCF_013339725.1
+    label: BIME_Rmic_1.3
+    fasta_url: https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/013/339/725/GCF_013339725.1_ASM1333972v1/GCF_013339725.1_ASM1333972v1_genomic.fna.gz
+    gff_url: https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/013/339/725/GCF_013339725.1_ASM1333972v1/GCF_013339725.1_ASM1333972v1_genomic.gff.gz
+    gtf_url: https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/013/339/725/GCF_013339725.1_ASM1333972v1/GCF_013339725.1_ASM1333972v1_genomic.gtf.gz
+    protein_url: https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/013/339/725/GCF_013339725.1_ASM1333972v1/GCF_013339725.1_ASM1333972v1_protein.faa.gz
+  host:
+    accession: GCF_002263795.3
+    label: ARS-UCD2.0
+    # Prefer local path if already present; otherwise download
+    fasta_url: https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/002/263/795/GCF_002263795.3_ARS-UCD2.0/GCF_002263795.3_ARS-UCD2.0_genomic.fna.gz
+
+thresholds:
+  min_dp: 8
+  max_missing: 0.50
+  mapping_rate_warn: 0.70
+  exon_pad_bp: 5
+  qd: 2.0
+  fs: 30.0
+  sor_snp: 3.0
+  mq: 40.0
+  # GATK RNA-seq cluster filter (VariantFiltration -window/-cluster)
+  cluster_window: 35
+  cluster_size: 3
+  titv_warn_low: 1.5
+  titv_warn_high: 3.5
+
+antigens:
+  fasta: resources/inputs/antigen_queries.fa
+  min_identity: 0.95
+  min_coverage: 0.80
+  score_margin: 0.05
+
+# NOTE: invariant/hypervariable gene_metrics were not used in the final manuscript and were archived out.
+gene_metrics:
+  min_depth: 8
+  min_callable_fraction: 0.80
+  hypervariable_percentile: 0.95
+
+mappability:
+  k: 100
+  e: 2
+  min_score: 1.0
+
+editing:
+  exclude_from_popgen: true
+  min_coverage: 10
+  min_quality: 25
+  # Illumina reverse-stranded (fr-firststrand) → REDItools -s 2
+  strand: 2
+  reditools_py: tools/REDItools2/src/cineca/reditools.py
+
+permutation:
+  n_perm: 1000
+  fdr_alpha: 0.05
+  rarefy: true
+
+# NOTE: epitope prediction (BepiPred-3/ESMFold/DiscoTope) was not used in the final manuscript and was archived out of this repo.
+
+# Positive-control VGSC sites (filled when coordinates known for assembly)
+vgsc_positive_control: []
+
+# Sample-metadata note (free text, echoed into generated docs/summaries):
+# record here any label-alias conventions in YOUR sample sheet, e.g. which
+# subline/label values denote the same biological population.
+colony_note: >
+  Subline/label-alias values in the sample sheet are metadata only and do not
+  define populations; populations are the distinct `population` values.
+
+envs_dir: /home/smiles/.local/share/mamba/envs

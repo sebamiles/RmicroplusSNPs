@@ -1,0 +1,19 @@
+# Local WSL profile for SNPs pipeline (weekend-safe)
+cores: 22
+resources:
+  heavy_slot: 1
+  star_slot: 1
+  host_slot: 1
+  gatk_slot: 1
+  genmap_slot: 1
+  # Must stay <= WSL usable RAM (.wslconfig memory=52GB -> ~50GB usable).
+  mem_mb: 50000
+use-conda: false
+printshellcmds: true
+rerun-incomplete: true
+# Avoid rebuilding finished STAR/indexes when only rule code/params text changed.
+rerun-triggers: mtime
+keep-going: true
+retries: 2
+latency-wait: 120
+shadow-prefix: /tmp/snps_scratch/shadow

@@ -1,0 +1,41 @@
+# Known Rhipicephalus microplus genes involved in acaricide resistance,
+# host interaction, detoxification, and other key functional categories.
+# Curated from experimentally validated literature (not transcriptomic predictions).
+#
+# Columns:
+#   gene_symbol     — Short gene name / abbreviation
+#   gene_name       — Full descriptive name
+#   category        — Functional category
+#   refseq_symbol   — Best-guess RefSeq gene symbol(s) in the R. microplus
+#                     annotation (may be blank if not annotated with that symbol)
+#   search_terms    — Semi-colon separated keywords to search in product
+#                     descriptions for fuzzy matching
+#   reference       — Brief citation or PMID
+#   notes           — Relevant functional / resistance info
+#
+gene_symbol	gene_name	category	refseq_symbol	search_terms	reference	notes
+VGSC	Voltage-gated sodium channel	acaricide_target	para; sodium channel	voltage-gated sodium channel; para; VGSC; NaV; sodium channel protein	PMID:23020642; PMID:26344796	Target of pyrethroids (e.g. flumethrin, cypermethrin). Domain II S4-S5 linker mutations (e.g. L64I / F1550I in Musca numbering) confer knockdown resistance (kdr).
+AChE	Acetylcholinesterase	acaricide_target	AChE; ace	acetylcholinesterase; AChE; ace	PMID:19467241; PMID:24606892	Target of organophosphates (e.g. coumaphos, chlorpyrifos). Point mutations (e.g. G119S, F331W) reduce OP binding.
+GluCl	Glutamate-gated chloride channel	acaricide_target	GluCl; GluClalpha; GluClR	gluCl; glutamate-gated chloride; GluCl	PMID:16330013; PMID:19591923	Target of macrocyclic lactones (ivermectin, moxidectin). Mutations in transmembrane domains confer resistance.
+OctR	Octopamine/tyramine receptor	acaricide_target	OctBetaR; TAR1; OAR	octopamine; tyramine; G-protein coupled receptor; beta-adrenergic-like	PMID:25530299; PMID:26056253	Target of amitraz. Mutations in beta-adrenergic-like octopamine receptor associated with amitraz resistance.
+GABA-Rdl	GABA-gated chloride channel (Rdl)	acaricide_target	Rdl; GABA-R; GABA-gated	gaba; Rdl; GABA receptor; GABA-gated; ligand-gated chloride	PMID:15916883; PMID:22446086	Target of fipronil (phenylpyrazoles) and cyclodienes. A302S (Ala→Ser) mutation in TM2 confers resistance.
+CCE	Carboxylesterase	detoxification	CCE; CCE22A; Ces	carboxylesterase; esterase; CCE; Ces	PMID:19729087; PMID:23072517	Metabolic resistance to OPs and pyrethroids. Overexpression or increased activity detoxifies acaricides.
+CYP4W1	Cytochrome P450 4W1	detoxification	CYP4W1; CYP4; Cyp4w1	cytochrome P450; CYP4W1; CYP4; monooxygenase	PMID:25064099; PMID:28414023	Involved in metabolic resistance to pyrethroids. Upregulated in resistant strains.
+CYP3006G8	Cytochrome P450 3006G8	detoxification	CYP3006G8; CYP3006	cytochrome P450; CYP3006; CYP3	PMID:25772650	Associated with amitraz and pyrethroid detoxification.
+CYP41	Cytochrome P450 41	detoxification	CYP41; Cyp41	cytochrome P450; CYP41	PMID:22575052	Detoxifies synthetic pyrethroids. Highly expressed in resistant R. microplus.
+GST-mu	Glutathione S-transferase mu	detoxification	GST; GST-mu; GSTM	gst; glutathione S-transferase; GST; glutathione	PMID:17428347; PMID:21867771	Phase II detoxification enzyme. Conjugates acaricides to glutathione. Elevated activity in OP-resistant strains.
+GST-theta	Glutathione S-transferase theta	detoxification	GST; GST-theta; GSTT	glutathione S-transferase; GST-theta	PMID:22772028	Involved in DDT and pyrethroid detoxification.
+ABCB10	ABC transporter B10	detoxification	ABCB7; ABCB; Abcb	ABC transporter; multidrug resistance; ABCB; MDR	PMID:26113979	Efflux transporter. May pump acaricides out of cells, contributing to multi-drug resistance.
+Bm86	Bm86 gut antigen	host_interaction	Bm86; Bm86-like	Bm86; Bm86-like; Bm86 antigen	PMID:2676768; PMID:21470572	The original commercial vaccine antigen (TickGARD, Gavac). Midgut membrane glycoprotein. Antibodies damage tick gut.
+Subolesin	Subolesin / 4D8	host_interaction	Sub; subolesin	subolesin; 4D8; akirin	PMID:16406618; PMID:17287052	Conserved tick protective antigen (orthologue of akirin). RNAi knockdown affects multiple tick functions.
+Serpin-RmS3	Serpin (RmS-3)	host_interaction	serpin; Serpin	serpin; serine protease inhibitor; RmS-3	PMID:18158616	Serine protease inhibitor involved in blood feeding and immune evasion. Vaccine target.
+Serpin-RAS3	Serpin (RAS-3)	host_interaction	serpin; Serpin	serpin; RAS-3; RAS-4	PMID:18602214	Cross-protective vaccine candidate. Involved in modulation of host immune response.
+Ferritin1	Ferritin 1	host_interaction	Fer; Fer1; Ferritin	ferritin; fer1; iron binding	PMID:17110063	Iron storage and transport in tick gut. Vaccine target that induces host antibody response affecting tick feeding.
+BmTI	BmTI protease inhibitor	salivary	salivary; trypsin inhibitor; BmTI	salivary; trypsin inhibitor; Kunitz; BmTI	PMID:11894182; PMID:17400172	Salivary Kunitz-type protease inhibitor. Impairs host hemostasis. Potential anti-tick vaccine target.
+Calreticulin	Calreticulin	salivary	CRT; calreticulin	calreticulin; CRT; endoplasmic reticulum chaperone	PMID:10623483; PMID:18243329	Secreted in tick saliva. Inhibits complement activation and promotes feeding. Vaccine candidate.
+Laccase	Laccase 2 / multicopper oxidase	cuticle	laccase; MCO; multicopper	laccase; multicopper oxidase; MCO; phenol oxidase	PMID:21826629	Involved in cuticle sclerotization and tanning. Potential target for disrupting cuticle formation.
+CHS	Chitin synthase	cuticle	CHS; chitin synthase	chitin synthase; CHS; chitin	PMID:20434004	Produces chitin for cuticle and peritrophic matrix. Essential for molting and development.
+Defensin	Defensin	immune	defensin; Def	antimicrobial; defensin; Def	PMID:15288619	Antimicrobial peptide. Important in innate immune response against bacteria and fungi.
+TLR	Toll-like receptor	immune	Toll; TLR	Toll-like receptor; TLR; Toll; immune	PMID:18827255	Pattern recognition receptor. Key component of innate immunity signaling pathway.
+Lysozyme	Lysozyme	immune	Lys; lysozyme	lysozyme; Lys; muramidase	PMID:8550034	Antibacterial enzyme that degrades peptidoglycan. Important in defense against bacterial pathogens.
+Cement	Salivary cement protein	host_interaction	cement; salivary protein	cement; salivary; glycine-rich; 36K	PMID:10052941	Key component of tick cement cone that anchors mouthparts to host. Potential vaccine target.
