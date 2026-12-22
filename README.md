@@ -1,1 +1,108 @@
-# RmicroplusSNPs
+[README.md](https://github.com/user-attachments/files/36716005/README.md)
+# RmicroplusSNPs — *Rhipicephalus microplus* field vs Mozo colony RNA-seq SNP pipeline
+
+Transcriptome-wide population genomics from midgut RNA-seq: 19 field ticks
+(11 Uruguayan farms) vs 11 Mozo laboratory-colony ticks, aligned independently
+to two chromosome-level references (USDA_Rmic `GCF_043290135.1` and
+BIME_Rmic_1.3 `GCF_013339725.1`), GATK RNA-seq joint genotyping, A-to-I
+RNA-editing exclusion, then population-genetic, demographic, detox-panel and
+vaccine-antigen analyses. This is the exact pipeline behind
+`manuscript/Miles_et_al_2026_Manuscript.docx`.
+
+- **Raw reads:** NCBI SRA BioProject **PRJNA1572537** (30 paired-end libraries;
+  see `submission/sra/` for the upload package and run list).
+- **Code:** this repository — `https://github.com/sebamiles/RmicroplusSNPs`
+- **References:** public RefSeq assemblies above; bovine host is
+  *Bos taurus* ARS-UCD2.0 `GCF_002263795.3`.
+
+## Locked design
+
+- Library: totalRNA stranded, PE 151 bp, **fr-firststrand**, non-polyA (Ribo-Zero Plus)
+- Fresh FASTQ → STAR two-pass (no BAM reuse), both populations
+- Kraken2 custom pathogen screen + BBMap bovine depletion for **both** populations
+- GATK 4.6.2.0 RNA-seq: MarkDuplicates → SplitNCigarReads → HaplotypeCaller
+  GVCFs over 50 exon shards → GenomicsDBImport + GenotypeGVCFs → hard filters
+  (QD > 2, FS < 30, SOR < 3, MQ > 40, DP ≥ 8, missing ≤ 50%, cluster ≥3/35 bp)
+- GenMap mappability mask (k=100, e=2, score ≥ 1) and REDItools2 A-to-I editing
+  exclusion → final callable sets (BIME 10,190 / USDA 8,727 SNPs for this dataset)
+- Batch is a diagnostic covariate (batch2-restricted contrasts); no genotype
+  batch-correction. GmgB/GmgN/G1_B are label aliases of one Mozo colony.
+- Software actually used (STAR 2.7.11b, GATK 4.6.2.0, fastp 1.1.0, samtools 1.23,
+  Kraken2 2.17.1, MultiQC 1.35, snpEff 5.4c, ADMIXTURE 1.3.0) is pinned by the
+  conda exports in `envs/`.
+
+Step-by-step explanation for non-bioinformaticians: [STEPS.md](STEPS.md).
+Manuscript section → script mapping: [docs/provenance/METHODS_MAP.md](docs/provenance/METHODS_MAP.md).
+Known text-vs-data discrepancies in the submitted manuscript: [docs/provenance/KNOWN_ISSUES.md](docs/provenance/KNOWN_ISSUES.md).
+
+## Run it on new data
+
+You only change the input sample sheet; everything downstream follows.
+
+```bash
+git clone https://github.com/sebamiles/RmicroplusSNPs.git
+cd RmicroplusSNPs
+
+# 1. Environments (existing smileseq-* mamba envs work if present, see envs/*.yml)
+export SMILESEQ_ENVS_DIR=/path/to/mamba/envs   # contains smileseq-core, -selection, ...
+bash scripts/build_kraken2_database.sh          # once, builds resources/kraken2/
+
+# 2. Sample sheet: one row per library (see config/samples.tsv for the format)
+#    sample_id  display_name  population  batch  subline  fastq_dir  fq1  fq2  notes
+cp config/samples.tsv config/samples.tsv.bak   # then edit fastq_dir/fq1/fq2/population/batch
+
+# 3. Core pipeline (QC → host depletion → STAR → GATK → filters)
+bash scripts/preflight.sh                       # checks envs, FASTQs, GATK jar, Kraken DB
+snakemake -s workflow/Snakefile --profile profile -n core_primary   # dry-run first
+bash scripts/run_pipeline.sh core_primary       # USDA only, recommended first pass
+bash scripts/run_pipeline.sh all                # both genomes + popgen/editing/antigens/report
+
+# 4. Manuscript analyses and figures (docs/provenance/METHODS_MAP.md)
+bash scripts/manuscript/run_manuscript.sh       # tables + Figures 1–4
+```
+
+Phase targets: `core`, `core_primary`, `annotate_all`, `popgen_all`, `dual_all`
+(MUMmer/minimap2 synteny; off by default via `skip_dual_genome: true` in
+`config/config.yaml`), `report_all`.
+
+## Layout
+
+```
+config/            config.yaml + samples.tsv (the only input you must edit)
+workflow/          Snakefile + rules/ (refs, qc, host, align, call, annotate,
+                   popgen, editing, dual, antigens, report)
+scripts/           rule helpers called by the workflow
+scripts/manuscript/  post-hoc manuscript analyses + figure scripts (see METHODS_MAP)
+pipeline/          snps_env.py (env PATH + GATK_LOCAL_JAR fix), snps_scratch.py
+envs/              conda exports: smileseq-{core,selection,assembly,annotation,comparison,r,python-data}
+resources/inputs/  VaccineAntigens.txt (14 antigen queries), COI refs, resistance genes
+                   (downloaded genomes/indexes live in resources/genomes etc., git-ignored)
+manuscript/        submitted .docx, Figures 1–4, Table 1/S1 + source tables,
+                   source_data/ (shipped pipeline outputs so figures regenerate
+                   without a full re-run; SNP_ROOT=manuscript/source_data)
+submission/sra/    NCBI SRA submission package (metadata TSVs, build/verify scripts)
+docs/publication/  generated methods/reference/version documentation
+tests/             unit tests for filter/popgen/antigen helpers (pytest)
+results/           pipeline outputs — git-ignored, regenerated by Snakemake
+```
+
+## Reproducing the paper figures without re-running the pipeline
+
+`scripts/manuscript/figures/Figure{1,2,3,4}/*.py` read inputs via the
+`SNP_ROOT` environment variable (repo root after a pipeline run). To regenerate
+from the shipped outputs instead:
+
+```bash
+SNP_ROOT=$PWD/manuscript/source_data python3 scripts/manuscript/figures/Figure3/Figure3A.py
+```
+
+Outputs are written to `manuscript/figures/FigureN/`.
+
+## Notes
+
+- STAR runs one job at a time (~40 GB genome index); memory/slot budgets in
+  `config/config.yaml` + `profile/config.yaml` are tuned for ~50 GB RAM / WSL.
+  STAR temp files must be on a Linux-native filesystem (see `pipeline/snps_scratch.py`).
+- Variant stats are *expressed-variant* (RNA-seq) estimates: allele frequencies
+  are expression-weighted, ASE/mapping bias apply, and editing candidates are
+  excluded conservatively (no matched DNA). See `docs/publication/05_limitations_and_caveats.md`.
