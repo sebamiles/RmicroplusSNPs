@@ -1,0 +1,105 @@
+"""Two-population RNA-seq SNP pipeline — thin Snakemake workflow."""
+
+from snakemake.utils import min_version
+
+min_version("7.0")
+
+include: "common.smk"
+include: "rules/refs.smk"
+include: "rules/qc.smk"
+include: "rules/host.smk"
+include: "rules/align.smk"
+include: "rules/mappability.smk"
+include: "rules/call.smk"
+include: "rules/annotate.smk"
+include: "rules/popgen.smk"
+include: "rules/editing.smk"
+include: "rules/dual.smk"
+include: "rules/antigens.smk"
+include: "rules/report.smk"
+
+
+rule all:
+    default_target: True
+    input:
+        expand(RESULTS / "{genome}" / "variants" / "hc.vcf.gz", genome=GENOMES),
+        expand(RESULTS / "{genome}" / "variants" / "core_qc_summary.json", genome=GENOMES),
+        expand(RESOURCES / "genomes" / "{genome}" / "callable_mask.bed", genome=GENOMES),
+        expand(RESULTS / "{genome}" / "annotate" / "variants.tsv", genome=GENOMES),
+        expand(RESULTS / "{genome}" / "annotate" / "vgsc_positive_control.json", genome=GENOMES),
+        expand(RESULTS / "{genome}" / "antigens" / "antigen_loci.tsv", genome=GENOMES),
+        expand(RESULTS / "{genome}" / "antigens" / "antigen_mapping_review.tsv", genome=GENOMES),
+        expand(RESULTS / "{genome}" / "antigens" / "antigen_population_SNPs.tsv", genome=GENOMES),
+        expand(RESULTS / "{genome}" / "popgen" / "popgen_summary.json", genome=GENOMES),
+        expand(RESULTS / "{genome}" / "popgen" / "batch_confounding_summary.json", genome=GENOMES),
+        expand(RESULTS / "{genome}" / "popgen" / "weir_fst.weir.fst", genome=GENOMES),
+        expand(RESULTS / "{genome}" / "popgen" / "weir_fst_balanced.weir.fst", genome=GENOMES),
+        expand(RESULTS / "{genome}" / "popgen" / "permutation_fst_summary.json", genome=GENOMES),
+        expand(RESULTS / "{genome}" / "popgen" / "admixture" / "hc.{k}.Q", genome=GENOMES, k=[2, 3]),
+        expand(RESULTS / "{genome}" / "editing" / "editing_summary.json", genome=GENOMES),
+        *DUAL_TARGETS,
+        expand(RESULTS / "report" / "{genome}" / "report.md", genome=GENOMES),
+        expand(
+            RESULTS / "publication" / "{genome}" / "publication_output_manifest.json",
+            genome=GENOMES,
+        ),
+        RESULTS / "qc" / "multiqc" / "multiqc_report.html",
+        RESULTS / "versions.json",
+        "docs/publication/06_output_manifest.md",
+
+
+rule core:
+    """QC + host deplete + align + GATK HC for configured genomes."""
+    input:
+        expand(RESULTS / "{genome}" / "variants" / "hc.vcf.gz", genome=GENOMES),
+        expand(RESULTS / "{genome}" / "variants" / "core_qc_summary.json", genome=GENOMES),
+        RESULTS / "qc" / "multiqc" / "multiqc_report.html",
+        RESULTS / "host" / "host_depletion_summary.json",
+
+
+rule core_primary:
+    input:
+        RESULTS / "primary" / "variants" / "hc.vcf.gz",
+        RESULTS / "primary" / "variants" / "core_qc_summary.json",
+        RESULTS / "host" / "host_depletion_summary.json",
+
+
+rule hardening:
+    """Post-call scientific hardening layer (mask, editing, batch, permutation)."""
+    input:
+        expand(RESOURCES / "genomes" / "{genome}" / "callable_mask.bed", genome=GENOMES),
+        expand(RESULTS / "{genome}" / "popgen" / "batch_confounding_summary.json", genome=GENOMES),
+        expand(RESULTS / "{genome}" / "popgen" / "permutation_fst_summary.json", genome=GENOMES),
+        expand(RESULTS / "{genome}" / "popgen" / "weir_fst_balanced.weir.fst", genome=GENOMES),
+        expand(RESULTS / "{genome}" / "editing" / "editing_summary.json", genome=GENOMES),
+        *DUAL_TARGETS,
+
+
+rule annotate_all:
+    input:
+        expand(RESULTS / "{genome}" / "annotate" / "variants.tsv", genome=GENOMES),
+        expand(RESULTS / "{genome}" / "annotate" / "vgsc_positive_control.json", genome=GENOMES),
+
+
+rule popgen_all:
+    input:
+        expand(RESULTS / "{genome}" / "popgen" / "popgen_summary.json", genome=GENOMES),
+        expand(RESULTS / "{genome}" / "popgen" / "batch_confounding_summary.json", genome=GENOMES),
+        expand(RESULTS / "{genome}" / "popgen" / "permutation_fst_summary.json", genome=GENOMES),
+
+
+rule dual_all:
+    input:
+        RESULTS / "dual" / "genome_affinity.tsv",
+        RESULTS / "dual" / "genome_comparison_summary.json",
+
+
+rule report_all:
+    input:
+        expand(RESULTS / "report" / "{genome}" / "report.md", genome=GENOMES),
+        expand(
+            RESULTS / "publication" / "{genome}" / "publication_output_manifest.json",
+            genome=GENOMES,
+        ),
+        RESULTS / "versions.json",
+        "docs/publication/06_output_manifest.md",
